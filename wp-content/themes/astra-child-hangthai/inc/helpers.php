@@ -20,7 +20,7 @@ function hangthai_defaults() {
 		'zalo_url'          => 'https://zalo.me/0931867376',
 		'address'           => '93/8 Phạm Văn Hai, Phường Tân Sơn Hoà, TP. Hồ Chí Minh',
 		'hours'             => '8:00 - 22:00 (T2 - CN)',
-		'website_label'     => 'hangthaichinhhang.net',
+		'website_label'     => 'hangthaigiare.com',
 		'top_slogan'        => '100% chính hãng | 100% chất lượng | 100% ưu đãi | Hỗ trợ tư vấn từ bác sĩ Trung tâm',
 		'footer_desc'       => 'Chuyên cung cấp các sản phẩm Dược phẩm, Thuốc rắn Hoàng Gia, Dầu gió và Thực phẩm chức năng nhập khẩu chính hãng từ Thái Lan.',
 

@@ -60,13 +60,25 @@ $th_gallery  = $product->get_gallery_image_ids();
                 <?php endif; ?>
             </div>
 
-            <?php if ( ! empty( $th_gallery ) ) : ?>
+            <?php
+            // Anh dai dien dung dau, roi toi anh trong thu vien.
+            // Bam vao anh nho se doi anh lon tai cho, khong mo tab moi.
+            $th_thumbs = [];
+            if ( has_post_thumbnail( $th_id ) ) {
+                $th_thumbs[] = get_post_thumbnail_id( $th_id );
+            }
+            $th_thumbs = array_merge( $th_thumbs, $th_gallery );
+
+            if ( count( $th_thumbs ) > 1 ) :
+                ?>
                 <div class="th-single-gallery">
-                    <?php foreach ( $th_gallery as $th_img_id ) : ?>
-                        <a href="<?php echo esc_url( wp_get_attachment_image_url( $th_img_id, 'large' ) ); ?>"
-                           class="th-gallery-thumb" target="_blank" rel="noopener">
+                    <?php foreach ( $th_thumbs as $th_i => $th_img_id ) : ?>
+                        <button type="button"
+                                class="th-gallery-thumb<?php echo 0 === $th_i ? ' active' : ''; ?>"
+                                data-anh-lon="<?php echo esc_url( wp_get_attachment_image_url( $th_img_id, 'woocommerce_single' ) ); ?>"
+                                aria-label="Xem ảnh <?php echo esc_attr( $th_i + 1 ); ?>">
                             <?php echo wp_get_attachment_image( $th_img_id, 'woocommerce_gallery_thumbnail' ); ?>
-                        </a>
+                        </button>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>

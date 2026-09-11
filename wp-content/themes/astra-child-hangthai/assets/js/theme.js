@@ -242,3 +242,40 @@
 		capNhat();
 	} );
 } )();
+
+/**
+ * Thu vien anh san pham: bam anh nho de doi anh lon tai cho.
+ */
+( function () {
+	'use strict';
+
+	document.addEventListener( 'DOMContentLoaded', function () {
+		var thuVien = document.querySelector( '.th-single-gallery' );
+		var anhLon  = document.querySelector( '.th-single-main-img' );
+		if ( ! thuVien || ! anhLon ) {
+			return;
+		}
+
+		thuVien.addEventListener( 'click', function ( ev ) {
+			var nut = ev.target.closest( '.th-gallery-thumb' );
+			if ( ! nut ) {
+				return;
+			}
+
+			var nguon = nut.dataset.anhLon;
+			if ( ! nguon ) {
+				return;
+			}
+
+			anhLon.src = nguon;
+			// Bo srcset va sizes, neu khong trinh duyet van chon anh cu
+			anhLon.removeAttribute( 'srcset' );
+			anhLon.removeAttribute( 'sizes' );
+
+			thuVien.querySelectorAll( '.th-gallery-thumb' ).forEach( function ( n ) {
+				n.classList.remove( 'active' );
+			} );
+			nut.classList.add( 'active' );
+		} );
+	} );
+} )();

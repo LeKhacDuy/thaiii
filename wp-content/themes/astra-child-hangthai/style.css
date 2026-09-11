@@ -1468,10 +1468,19 @@ a.th-sub-blue, a.th-sub-blue h4, a.th-sub-blue small { color: #6b5433; }
 }
 .th-gallery-thumb {
   display: block;
-  border: 1px solid var(--th-border);
+  border: 2px solid var(--th-border);
   border-radius: 4px;
   overflow: hidden;
   background: #ffffff;
+  padding: 0;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.th-gallery-thumb:hover {
+  border-color: #e0b0b0;
+}
+.th-gallery-thumb.active {
+  border-color: var(--th-red);
 }
 .th-gallery-thumb img {
   display: block;

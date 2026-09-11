@@ -85,3 +85,160 @@
 		} );
 	}
 } )();
+
+/**
+ * Bo chon bien the cho san pham co nhieu lua chon (mau, quy cach...).
+ * Che do trung bay tat chuc nang mua hang nen khong dung duoc bo chon
+ * mac dinh cua WooCommerce - day la ban tu viet, chi de xem gia.
+ */
+( function () {
+	'use strict';
+
+	document.addEventListener( 'DOMContentLoaded', function () {
+		var khoi = document.querySelector( '.th-variations' );
+		if ( ! khoi ) {
+			return;
+		}
+
+		var bienThe;
+		try {
+			bienThe = JSON.parse( khoi.dataset.bienthe );
+		} catch ( e ) {
+			return;
+		}
+		if ( ! bienThe || ! bienThe.length ) {
+			return;
+		}
+
+		var oGia     = document.querySelector( '[data-o-gia]' );
+		var giaHien  = document.querySelector( '[data-gia-hien]' );
+		var giaGoc   = document.querySelector( '[data-gia-goc]' );
+		var tietKiem = document.querySelector( '[data-tiet-kiem]' );
+		var oChon    = khoi.querySelector( '.th-var-chon' );
+		var chonGT   = khoi.querySelector( '.th-var-chon-gt' );
+		var nhac     = khoi.querySelector( '.th-var-nhac' );
+		var hangs    = [].slice.call( khoi.querySelectorAll( '.th-var-options' ) );
+		var dangChon = {};
+
+		// Nho lai trang thai gia luc moi vao, de khi khach bo chon thi tra ve nhu cu
+		var giaBanDau = {
+			hien:      giaHien.innerHTML,
+			goc:       giaGoc.innerHTML,
+			gocAn:     giaGoc.hidden,
+			tietKiem:  tietKiem.innerHTML,
+			tkAn:      tietKiem.hidden
+		};
+
+		hangs.forEach( function ( hang ) {
+			hang.addEventListener( 'click', function ( ev ) {
+				var nut = ev.target.closest( '.th-var-chip' );
+				if ( ! nut || nut.disabled ) {
+					return;
+				}
+
+				var thuocTinh = hang.dataset.thuoctinh;
+				var giaTri    = nut.dataset.giaTri;
+
+				// Bam la chon. Khong bo chon khi bam lai, vi khach lo bam trung
+				// se thay gia nhay ve khoang gia ma khong hieu tai sao.
+				if ( dangChon[ thuocTinh ] === giaTri ) {
+					return;
+				}
+				hang.querySelectorAll( '.th-var-chip' ).forEach( function ( n ) {
+					n.classList.remove( 'active' );
+				} );
+				nut.classList.add( 'active' );
+				dangChon[ thuocTinh ] = giaTri;
+
+				capNhat();
+			} );
+		} );
+
+		/** Bien the nao khop voi nhung gi dang chon. */
+		function timKhop( chon ) {
+			return bienThe.filter( function ( bt ) {
+				return Object.keys( chon ).every( function ( k ) {
+					var v = bt.thuoctinh[ k ];
+					// Gia tri rong nghia la bien the do nhan moi lua chon
+					return ! v || v === chon[ k ];
+				} );
+			} );
+		}
+
+		function capNhat() {
+			// Mo khoa / khoa cac lua chon khong con kha dung
+			hangs.forEach( function ( hang ) {
+				var tt = hang.dataset.thuoctinh;
+				hang.querySelectorAll( '.th-var-chip' ).forEach( function ( nut ) {
+					var thu = Object.assign( {}, dangChon );
+					thu[ tt ] = nut.dataset.giaTri;
+					var co = timKhop( thu ).some( function ( bt ) {
+						return bt.con_hang;
+					} );
+					nut.disabled = ! co;
+					nut.classList.toggle( 'het-hang', ! co );
+				} );
+			} );
+
+			var duSo = hangs.length === Object.keys( dangChon ).length;
+			var khop = timKhop( dangChon );
+
+			if ( duSo && khop.length === 1 ) {
+				hienGia( khop[ 0 ] );
+			} else {
+				datLai();
+			}
+		}
+
+		function dinhDang( so ) {
+			return new Intl.NumberFormat( 'vi-VN' ).format( Math.round( so ) ) + ' ₫';
+		}
+
+		function hienGia( bt ) {
+			giaHien.textContent = dinhDang( bt.gia );
+
+			var chenh = bt.gia_goc - bt.gia;
+			if ( chenh > 0 ) {
+				giaGoc.textContent   = dinhDang( bt.gia_goc );
+				tietKiem.textContent = 'Tiết kiệm: ' + dinhDang( chenh );
+				giaGoc.hidden        = false;
+				tietKiem.hidden      = false;
+			} else {
+				giaGoc.hidden   = true;
+				tietKiem.hidden = true;
+			}
+
+			chonGT.textContent = hangs.map( function ( h ) {
+				var n = h.querySelector( '.th-var-chip.active' );
+				return n ? n.textContent.trim() : '';
+			} ).filter( Boolean ).join( ' · ' );
+
+			oChon.hidden = false;
+			nhac.hidden  = true;
+			oGia.classList.add( 'da-chon' );
+
+			// Doi anh chinh neu bien the co anh rieng
+			if ( bt.anh ) {
+				var img = document.querySelector( '.th-single-main-img' );
+				if ( img ) {
+					img.src = bt.anh;
+					img.removeAttribute( 'srcset' );
+				}
+			}
+		}
+
+		function datLai() {
+			giaHien.innerHTML  = giaBanDau.hien;
+			giaGoc.innerHTML   = giaBanDau.goc;
+			giaGoc.hidden      = giaBanDau.gocAn;
+			tietKiem.innerHTML = giaBanDau.tietKiem;
+			tietKiem.hidden    = giaBanDau.tkAn;
+
+			oChon.hidden = true;
+			nhac.hidden  = false;
+			oGia.classList.remove( 'da-chon' );
+		}
+
+		capNhat();
+	} );
+} )();

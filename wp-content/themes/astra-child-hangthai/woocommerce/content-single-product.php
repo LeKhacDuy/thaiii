@@ -108,13 +108,23 @@ $th_gallery  = $product->get_gallery_image_ids();
                 <?php endif; ?>
             </div>
 
-            <div class="th-single-price-box">
+            <div class="th-single-price-box" data-o-gia>
                 <div class="th-price-main-row">
-                    <span class="th-single-price-current"><?php echo wp_kses_post( wc_price( $th_sale ) ); ?></span>
-                    <?php if ( $th_saving > 0 ) : ?>
-                        <span class="th-single-price-old"><?php echo wp_kses_post( wc_price( $th_regular ) ); ?></span>
-                        <span class="th-single-sale-tag">Tiết kiệm: <?php echo wp_kses_post( wc_price( $th_saving ) ); ?></span>
-                    <?php endif; ?>
+                    <span class="th-single-price-current" data-gia-hien>
+                        <?php
+                        if ( $product->is_type( 'variable' ) ) {
+                            echo wp_kses_post( $product->get_price_html() );
+                        } else {
+                            echo wp_kses_post( wc_price( $th_sale ) );
+                        }
+                        ?>
+                    </span>
+                    <span class="th-single-price-old" data-gia-goc <?php echo $th_saving > 0 ? '' : 'hidden'; ?>>
+                        <?php echo $th_saving > 0 ? wp_kses_post( wc_price( $th_regular ) ) : ''; ?>
+                    </span>
+                    <span class="th-single-sale-tag" data-tiet-kiem <?php echo $th_saving > 0 ? '' : 'hidden'; ?>>
+                        <?php echo $th_saving > 0 ? 'Tiết kiệm: ' . wp_kses_post( wc_price( $th_saving ) ) : ''; ?>
+                    </span>
                 </div>
             </div>
 
@@ -125,12 +135,12 @@ $th_gallery  = $product->get_gallery_image_ids();
             <?php endif; ?>
 
             <?php
-            // Thuoc tinh san pham: mau sac, dung tich, xuat xu...
-            // Chi lay thuoc tinh duoc danh dau "Hien thi tren trang san pham".
+            // Thuoc tinh chi de xem (khong dung tao bien the).
+            // San pham co bien the se hien bo chon ben duoi thay vi khoi nay.
             $th_attrs = array_filter(
                 $product->get_attributes(),
                 function ( $a ) {
-                    return $a->get_visible();
+                    return $a->get_visible() && ! $a->get_variation();
                 }
             );
             if ( ! empty( $th_attrs ) ) :
@@ -162,6 +172,70 @@ $th_gallery  = $product->get_gallery_image_ids();
                         </div>
                     <?php endforeach; ?>
                 </div>
+            <?php endif; ?>
+
+            <?php
+            /*
+             * Bo chon bien the tu viet.
+             * Che do trung bay tat chuc nang mua hang, ma bo chon mac dinh cua
+             * WooCommerce nam trong form them-vao-gio nen khong dung duoc.
+             */
+            if ( $product->is_type( 'variable' ) ) :
+                $th_bien_the = [];
+                foreach ( $product->get_available_variations() as $v ) {
+                    $th_bien_the[] = [
+                        'id'        => $v['variation_id'],
+                        'thuoctinh' => $v['attributes'],
+                        'gia'       => (float) $v['display_price'],
+                        'gia_goc'   => (float) $v['display_regular_price'],
+                        'gia_html'  => $v['price_html'],
+                        'con_hang'  => (bool) $v['is_in_stock'],
+                        'anh'       => $v['image']['src'] ?? '',
+                    ];
+                }
+                $th_bt_attrs = array_filter(
+                    $product->get_attributes(),
+                    function ( $a ) {
+                        return $a->get_variation();
+                    }
+                );
+                if ( ! empty( $th_bien_the ) && ! empty( $th_bt_attrs ) ) :
+                    ?>
+                    <div class="th-variations"
+                         data-bienthe="<?php echo esc_attr( wp_json_encode( $th_bien_the ) ); ?>">
+
+                        <?php foreach ( $th_bt_attrs as $th_key => $th_a ) : ?>
+                            <?php
+                            $th_ten  = wc_attribute_label( $th_a->get_name() );
+                            $th_slug = 'attribute_' . sanitize_title( $th_a->get_name() );
+                            $th_opts = $th_a->is_taxonomy()
+                                ? wc_get_product_terms( $product->get_id(), $th_a->get_name(), [ 'fields' => 'all' ] )
+                                : $th_a->get_options();
+                            ?>
+                            <div class="th-var-row">
+                                <span class="th-var-label"><?php echo esc_html( $th_ten ); ?></span>
+                                <div class="th-var-options" data-thuoctinh="<?php echo esc_attr( $th_slug ); ?>">
+                                    <?php foreach ( $th_opts as $th_o ) : ?>
+                                        <?php
+                                        $th_val   = is_object( $th_o ) ? $th_o->slug : $th_o;
+                                        $th_nhan  = is_object( $th_o ) ? $th_o->name : $th_o;
+                                        ?>
+                                        <button type="button" class="th-var-chip"
+                                                data-gia-tri="<?php echo esc_attr( $th_val ); ?>">
+                                            <?php echo esc_html( $th_nhan ); ?>
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+
+                        <div class="th-var-chon" hidden>
+                            <span class="th-var-chon-nhan">Bạn đang chọn:</span>
+                            <strong class="th-var-chon-gt"></strong>
+                        </div>
+                        <div class="th-var-nhac">Chọn đủ các mục trên để xem giá chính xác.</div>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
 
             <!-- Đặt hàng -->

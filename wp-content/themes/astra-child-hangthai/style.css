@@ -1984,3 +1984,95 @@ a.th-sub-blue, a.th-sub-blue h4, a.th-sub-blue small { color: #6b5433; }
 @media (max-width: 640px) {
   .th-attr-label { min-width: 100%; }
 }
+
+/* ================= 16. BO CHON BIEN THE ================= */
+.th-variations {
+  margin: 16px 0 18px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+}
+.th-var-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.th-var-row + .th-var-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--th-border);
+}
+.th-var-label {
+  flex: 0 0 auto;
+  min-width: 86px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--th-dark);
+  text-transform: uppercase;
+}
+.th-var-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.th-var-chip {
+  background: #ffffff;
+  border: 1.5px solid var(--th-border);
+  color: var(--th-dark);
+  padding: 7px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.th-var-chip:hover:not(:disabled) {
+  border-color: var(--th-red);
+  color: var(--th-red);
+}
+.th-var-chip.active {
+  background: var(--th-red);
+  border-color: var(--th-red);
+  color: #ffffff;
+}
+.th-var-chip:disabled,
+.th-var-chip.het-hang {
+  opacity: 0.4;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+/* Dong nhac va dong xac nhan lua chon */
+.th-var-nhac {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--th-gray-text);
+  font-style: italic;
+}
+.th-var-chon {
+  margin-top: 12px;
+  padding: 9px 13px;
+  background: var(--th-tint);
+  border-radius: 4px;
+  font-size: 14px;
+}
+.th-var-chon-nhan {
+  color: var(--th-gray-text);
+  margin-right: 6px;
+}
+.th-var-chon-gt {
+  color: var(--th-red);
+  font-weight: 800;
+}
+
+/* Khi da chon du, lam noi o gia len */
+.th-single-price-box.da-chon {
+  box-shadow: 0 0 0 2px rgba(166, 29, 29, 0.14);
+}
+
+@media (max-width: 640px) {
+  .th-var-label { min-width: 100%; }
+}

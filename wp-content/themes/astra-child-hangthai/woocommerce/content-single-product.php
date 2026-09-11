@@ -124,6 +124,46 @@ $th_gallery  = $product->get_gallery_image_ids();
                 </div>
             <?php endif; ?>
 
+            <?php
+            // Thuoc tinh san pham: mau sac, dung tich, xuat xu...
+            // Chi lay thuoc tinh duoc danh dau "Hien thi tren trang san pham".
+            $th_attrs = array_filter(
+                $product->get_attributes(),
+                function ( $a ) {
+                    return $a->get_visible();
+                }
+            );
+            if ( ! empty( $th_attrs ) ) :
+                ?>
+                <div class="th-single-attrs">
+                    <?php foreach ( $th_attrs as $th_attr ) : ?>
+                        <?php
+                        $th_ten = wc_attribute_label( $th_attr->get_name() );
+                        if ( $th_attr->is_taxonomy() ) {
+                            $th_giatri = wc_get_product_terms(
+                                $product->get_id(),
+                                $th_attr->get_name(),
+                                [ 'fields' => 'names' ]
+                            );
+                        } else {
+                            $th_giatri = $th_attr->get_options();
+                        }
+                        if ( empty( $th_giatri ) ) {
+                            continue;
+                        }
+                        ?>
+                        <div class="th-attr-row">
+                            <span class="th-attr-label"><?php echo esc_html( $th_ten ); ?></span>
+                            <span class="th-attr-values">
+                                <?php foreach ( $th_giatri as $th_v ) : ?>
+                                    <span class="th-attr-chip"><?php echo esc_html( $th_v ); ?></span>
+                                <?php endforeach; ?>
+                            </span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
             <!-- Đặt hàng -->
             <div class="th-single-add-to-cart-wrap">
                 <?php if ( hangthai_is_catalog_mode() ) : ?>

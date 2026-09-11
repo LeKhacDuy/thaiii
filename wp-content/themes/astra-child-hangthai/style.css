@@ -1939,3 +1939,48 @@ a.th-sub-blue, a.th-sub-blue h4, a.th-sub-blue small { color: #6b5433; }
   white-space: nowrap;
   padding: 10px 20px;
 }
+
+/* ================= 15. THUOC TINH SAN PHAM ================= */
+.th-single-attrs {
+  margin: 16px 0 18px;
+  padding: 14px 16px;
+  background: var(--th-tint-gold);
+  border: 1px solid #f2dfae;
+  border-radius: 6px;
+}
+.th-attr-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.th-attr-row + .th-attr-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #ecd9a8;
+}
+.th-attr-label {
+  flex: 0 0 auto;
+  min-width: 86px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #7a5406;
+  text-transform: uppercase;
+}
+.th-attr-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.th-attr-chip {
+  background: #ffffff;
+  border: 1px solid #e6d5a8;
+  color: var(--th-dark);
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .th-attr-label { min-width: 100%; }
+}

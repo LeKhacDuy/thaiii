@@ -7,7 +7,7 @@ WordPress. Mục đích: dựng lại được máy chủ nếu VPS hỏng.
 
 | Hạng mục | Giá trị |
 |---|---|
-| IP | 14.225.255.238 |
+| IP | Không ghi ở đây — xem bảng điều khiển Vinahost |
 | Hệ điều hành | Ubuntu, nginx + PHP 8.3-FPM + MariaDB 10.6 + Redis |
 | Thư mục web | `/var/www/hangthaigiare` |
 | Tên cơ sở dữ liệu | `bbshop` |

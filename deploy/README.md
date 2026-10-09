@@ -24,6 +24,15 @@ WordPress. Mục đích: dựng lại được máy chủ nếu VPS hỏng.
 Pool mặc định `www.conf` đã bị tắt bằng cách đổi tên thành `www.conf.tat`,
 để chỉ còn pool `bbshop` chạy theo chế độ `ondemand` cho tiết kiệm RAM.
 
+## File ở thư mục gốc của web
+
+Thư mục `webroot/` chứa những file phải nằm ngay ở `/var/www/hangthaigiare/`,
+cạnh `wp-config.php`. Khi dựng lại máy chủ thì chép hết vào đó.
+
+| File | Để làm gì |
+|---|---|
+| `google421f134b6ba4ded0.html` | Xác minh quyền sở hữu với Google Search Console. **Không được xoá** — xoá là Google thu hồi quyền xác minh. |
+
 ## Lịch chạy tự động
 
 ```

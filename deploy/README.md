@@ -18,8 +18,23 @@ WordPress. Mục đích: dựng lại được máy chủ nếu VPS hỏng.
 | Tệp | Chép tới đâu trên máy chủ |
 |---|---|
 | `nginx/hangthaigiare.conf` | `/etc/nginx/sites-available/hangthaigiare` rồi tạo symlink sang `sites-enabled/` |
+| `nginx/oneshield-log.conf` | `/etc/nginx/conf.d/oneshield-log.conf` (định dạng log mà file trên dùng) |
 | `php-fpm/bbshop.conf` | `/etc/php/8.3/fpm/pool.d/bbshop.conf` |
 | `sao-luu.sh` | `/usr/local/bin/sao-luu.sh` (nhớ `chmod +x`) |
+
+Sửa 2 file nginx xong thì chạy từ máy: `VPS=root@<ip> bash deploy/ap-dung-nginx.sh`.
+Script chép lên, chạy `nginx -t`, lỗi thì tự trả lại bản cũ.
+
+## OneShield (CDN chống DDoS của iNET)
+
+Tên miền trỏ về OneShield, OneShield mới chuyển tiếp về VPS. Vì vậy:
+
+- nginx chỉ thấy 3 địa chỉ của OneShield. Khối `set_real_ip_from` trong
+  `hangthaigiare.conf` lấy IP thật của khách từ header, để log và giới hạn
+  đăng nhập tính theo từng khách. OneShield đổi địa chỉ thì phải sửa danh sách này.
+- OneShield gọi `/health` vài giây một lần; nginx trả `ok` luôn, không qua WordPress.
+- OneShield chèn thêm 2 script `/_rum/beacon.js` và `/_osh-cs/widget.js` vào
+  mọi trang (kể cả wp-admin). Không có trong mã nguồn, đừng tìm trong theme.
 
 Pool mặc định `www.conf` đã bị tắt bằng cách đổi tên thành `www.conf.tat`,
 để chỉ còn pool `bbshop` chạy theo chế độ `ondemand` cho tiết kiệm RAM.
